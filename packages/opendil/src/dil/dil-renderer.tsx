@@ -1,4 +1,5 @@
 "use client";
+import type { DilBindings } from "./isolation/bindings";
 import { Suspense, use, useState, type Ref } from "react";
 import type { DilRendererHandle } from "./renderer-handle";
 import type { DilCustomization } from "./customization";
@@ -103,7 +104,7 @@ function AwaitStyledRenderer(props: StyledRendererModule.StyledRendererProps) {
   return <module.StyledRenderer {...props} />;
 }
 
-interface DilCommonProps {
+interface DilCommonProps extends DilBindings {
   ref?: Ref<DilRendererHandle> | undefined;
   /** Append-only source prefix. Remount with a new key to replace it. */
   text: string;
@@ -267,6 +268,8 @@ export function DilRenderer(props: DilRendererProps) {
         scrollContainer={props.scrollContainer}
         updateInterval={updateInterval}
         onFollowChange={props.onFollowChange}
+        attachments={props.attachments}
+        onControlChange={props.onControlChange}
         onInput={props.onInput}
         onCommit={props.onCommit}
         onSettled={props.onSettled}

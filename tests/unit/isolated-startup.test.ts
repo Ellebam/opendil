@@ -315,3 +315,46 @@ it("reports a runtime frame that never starts through onError", () => {
     },
   ]);
 });
+
+it("only exchanges bounded attachments and named changes on the connected port", async () => {
+  const changes: unknown[] = [];
+  const png = "data:image/png;base64,AAAA";
+  await act(() =>
+    root.render(
+      createElement(IsolatedRenderer, {
+        text: '<slider name="answer"/>',
+        attachments: {
+          map: png,
+          remote: "https://example.org",
+          svg: "data:image/svg+xml;base64,AAAA",
+        },
+        onControlChange: (detail) => changes.push(detail),
+      }),
+    ),
+  );
+  const frame = mount.querySelector("iframe")!;
+  fromFrame(frame, { type: "dil-ready", instance: "a" });
+  const port = inits()[0]!.ports[0]!;
+  const received: unknown[] = [];
+  port.onmessage = (event) => received.push(event.data);
+  vi.useRealTimers();
+  fromFrame(frame, { type: "control", detail: { name: "answer", value: 88 } });
+  for (const value of [Infinity, {}, null, "a".repeat(65537), true, "1", 7])
+    port.postMessage({
+      type: "control",
+      detail: { name: "answer", value, extra: true },
+    });
+  await vi.waitFor(() =>
+    expect(changes).toContainEqual({ name: "answer", value: 7 }),
+  );
+  expect(changes).toEqual(
+    [true, "1", 7].map((value) => ({ name: "answer", value })),
+  );
+  await vi.waitFor(() =>
+    expect(received).toContainEqual({
+      type: "attachments",
+      attachments: { map: png },
+    }),
+  );
+  port.close();
+});

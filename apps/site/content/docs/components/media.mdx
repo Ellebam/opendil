@@ -3,7 +3,7 @@ title: Media
 description: Show offline illustrations with AsyncImage and browse content with a carousel; connect real images with a custom component.
 ---
 
-OpenDIL makes no network requests for media. `AsyncImage` draws an offline illustration; your app can replace it with real images.
+OpenDIL makes no network requests for media. `AsyncImage` displays a supplied image or draws an offline illustration.
 
 <LiveExample id="media" />
 
@@ -100,7 +100,9 @@ Place every `carousel-item` directly inside `carousel`, written out or produced 
 
 ## Show real images
 
-To show real images, replace `AsyncImage` with your own React component. Custom components work in host and Shadow DOM modes, not in the default iframe mode. See [Rendering modes](/docs/rendering-modes/).
+Pass `attachments={{ map: pngDataUrl }}` to `DilRenderer` and use `<AsyncImage query="Walking route" attachment="map"/>` in any mode. Keys use 1 to 64 ASCII letters, digits, underscores or hyphens. The renderer considers the first 16 entries. It accepts base64 PNG and JPEG data URLs up to 1,400,000 characters each and 8,000,000 characters total. A missing or invalid attachment shows “Image unavailable”. Only supply images this document may display.
+
+For an image service, replace `AsyncImage` with your own React component. Custom components work in host and Shadow DOM modes, not in the default iframe mode. See [Rendering modes](/docs/rendering-modes/).
 
 This replacement passes `query` to an image route in your own app, `/api/images`, which you implement to look up a matching image and return it or redirect to it:
 
@@ -138,7 +140,7 @@ export function Answer(props: { text: string; isStreaming: boolean }) {
 
 Your component builds the URL itself, so the model cannot point the page at an arbitrary address. If you add an attribute that takes a URL, check it against a list of hosts you trust before you render it.
 
-The agent spec tells the model that `AsyncImage` is only a placeholder. Append a contract after the spec, in the spec's own notation, so the model knows it now shows real images:
+The default `AsyncImage` shows a placeholder without an attachment. Append a contract after the spec, in the spec's own notation, so the model knows it now shows real images:
 
 ```ts title="lib/dil-instructions.ts"
 import { agentSpec } from "@snackbit/opendil/lib";

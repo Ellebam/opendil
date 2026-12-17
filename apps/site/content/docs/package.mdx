@@ -44,6 +44,14 @@ bun add @snackbit/opendil
 - **A bundler that reads package `exports` and CSS imports**, such as Next.js or Vite. The renderer entry and the React half of `@snackbit/opendil/lib` start with `"use client"`, so the Next.js App Router treats them as Client Components. The rest of `@snackbit/opendil/lib` has no directive, so server code can call `extractDilText` and read the agent spec.
 - **Browsers** with Web Workers, WebAssembly, and sandboxed iframes. Shadow DOM mode also needs constructable stylesheets (`adoptedStyleSheets`).
 
+## Rust preflight
+
+The repository includes a separate `opendil-check` crate in `rust/`. Run `cargo run --manifest-path rust/Cargo.toml --example check` with a document on standard input. Call `opendil_check::check(source)` to get named controls and attachment keys, or a validation error. Check these references against your form and media before storage.
+
+This profile accepts complete declarative documents up to 65,536 bytes, 1,024 elements and 64 nested levels. Use Markdown, stock elements, quoted attributes and literal JSON in braces. Use CodeBlock for multiline code and markup. Expressions, directives, callbacks, custom elements and ambiguous Markdown delimiters are outside this profile. The check covers syntax, component contracts and common composition errors. It cannot verify media bytes, layout or diagram rendering. Keep the renderer sandbox.
+
+Run `node rust/generate.mjs --check` to compare the bundled vocabulary with the spec, and `cargo test --manifest-path rust/Cargo.toml` for the checker tests.
+
 ## Entry points
 
 | Import path                             | Use it for                                                                         | Notes                                                                                                |

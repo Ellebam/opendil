@@ -1,3 +1,4 @@
+import { readAttachments } from "./bindings";
 import { createRoot } from "react-dom/client";
 import { MessageRenderer } from "../message-renderer";
 import {
@@ -15,6 +16,7 @@ import {
 import {
   RendererEnvironmentContext,
   type RendererViewport,
+  type RendererEnvironment,
   type RendererMetrics,
 } from "../renderer-environment";
 import { readFrameTheme, type FrameTheme } from "./frame-theme";
@@ -65,7 +67,8 @@ let resolveCopy: ((ok: boolean) => void) | undefined;
 const scrolling = viewportScroller(viewport, (offset, revision) =>
   port?.postMessage({ type: "scroll", offset, revision }),
 );
-const environment = {
+let environment: RendererEnvironment = {
+  onControlChange: (detail) => port?.postMessage({ type: "control", detail }),
   viewport: viewport satisfies RendererViewport,
   onInput: (detail: { length: number }) =>
     port?.postMessage({ type: "input", detail }),
@@ -173,6 +176,13 @@ function connect(next: MessagePort) {
         progressiveReveal: readReveal(
           "progressiveReveal" in data ? data.progressiveReveal : false,
         ),
+      };
+      render();
+    }
+    if (data.type === "attachments" && "attachments" in data) {
+      environment = {
+        ...environment,
+        attachments: readAttachments(data.attachments),
       };
       render();
     }

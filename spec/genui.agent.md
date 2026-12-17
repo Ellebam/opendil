@@ -203,9 +203,11 @@ write `<\/Markdown>` to show the delimiter.
 
 ### Media components
 
-- <AsyncImage>: query:string; children: none
+- <AsyncImage>: query:string, attachment?:string; children: none
 
-AsyncImage renders an offline placeholder illustration. Query is its alt text;
+When the host supplies attachments, use attachment="key" for its PNG or JPEG.
+Use the exact key the host gives you. A missing key shows Image unavailable.
+Without attachment, AsyncImage renders an offline placeholder. Query is its alt text;
 it is not an image URL, search request, or image-generation call. Provide a
 descriptive query and do not claim the illustration depicts verified evidence.
 No stock audio, video, file viewer, or external image-source prop exists.
@@ -264,12 +266,16 @@ or navigation callback exists. Avoid carousels for required sequential form step
 
 - <button>: aria-label?:string, disabled?:boolean=false, variant?:"outline"|"ghost"|"default"="default", size?:"sm"|"xs"|"default"="default", block?:boolean=false, onClick?:callback; children: inline
 - <pressable>: layout, color?:string, onClick?:callback; children: generic
-- <input>: aria-label?:string, value?:string="", placeholder?:string="", disabled?:boolean=false, onChange?:callback; children: none
-- <slider>: aria-label?:string, min?:number=0, max?:number=100, step?:number=1, value?:number=0, marks?:{label:string}[], disabled?:boolean=false, onChange?:callback; children: none
-- <checkbox>: checked?:boolean=false, disabled?:boolean=false, lineThrough?:boolean=true, onChange?:callback; children: inline
-- <radio-group>: aria-label?:string, value?:string="", direction?:"row", onChange?:callback; children: radio
+- <input>: name?:string, aria-label?:string, value?:string="", placeholder?:string="", disabled?:boolean=false, onChange?:callback; children: none
+- <slider>: name?:string, aria-label?:string, min?:number=0, max?:number=100, step?:number=1, value?:number=0, marks?:{label:string}[], disabled?:boolean=false, onChange?:callback; children: none
+- <checkbox>: name?:string, checked?:boolean=false, disabled?:boolean=false, lineThrough?:boolean=true, onChange?:callback; children: inline
+- <radio-group>: name?:string, aria-label?:string, value?:string="", direction?:"row", onChange?:callback; children: radio
 - <radio>: value:string; children: inline
-- <segmented-control>: aria-label?:string, value?:string="", options:{value:string,label:string}[], onChange?:callback; children: none
+- <segmented-control>: name?:string, aria-label?:string, value?:string="", options:{value:string,label:string}[], onChange?:callback; children: none
+
+Use name only for a host that requests control changes. Use a unique key of
+1 to 64 ASCII letters, digits, underscores or hyphens. The host receives the
+edited value, not a submit action. Named choices retain local edits too.
 
 Give input, slider, radio-group, and segmented-control an explicit aria-label.
 Checkbox/radio children supply visible labels. Name icon-only buttons with
@@ -319,7 +325,7 @@ contract, use stock components. Do not infer custom capabilities from site demos
 
 ### Images
 
-Use AsyncImage only with its documented placeholder semantics. Markdown images
+Use AsyncImage with host attachments or as a placeholder. Markdown images
 do not display. For authored diagrams or illustrations, use presentation-only SVG:
 
 - <svg>: svg props; children: SVG elements

@@ -386,3 +386,19 @@ for (const example of examples)
     fragmented.append("", true);
     expect(fragmented.snapshot()).toEqual(parser.snapshot());
   });
+it.each(
+  JSON.parse(readFileSync("rust/tests/documents.json", "utf8")) as string[],
+)("parses the Rust declarative example %s", (source) => {
+  const parser = new DilParser();
+  const batch = parser.append(source, true);
+  expect(batch.issues).toEqual([]);
+  expect(compositionErrors(parser.snapshot(), batch.links, primary)).toEqual(
+    [],
+  );
+  expect(
+    parser
+      .snapshot()
+      .filter((n) => n.kind === "element")
+      .map((n) => n.name),
+  ).toEqual([...source.matchAll(/<([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+});

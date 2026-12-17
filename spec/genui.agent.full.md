@@ -652,11 +652,14 @@ content the same way.
 ```text
 Properties:
   query: string (required for generation)
+  attachment: string (optional host image key)
 
 Children: none
 ```
 
-Render an offline, locally constructed placeholder illustration with query as
+Use attachment only for an exact key supplied by the host. A missing image
+shows Image unavailable. Query supplies the alternative text for a PNG or JPEG.
+Without attachment, render an offline placeholder illustration with query as
 alt text. The name does not imply remote search, asynchronous model generation,
 or retrieval of a verified image. The stock implementation builds a simple SVG
 landscape; query text only influences a small set of color choices. Do not use it
@@ -1038,6 +1041,7 @@ provides the same action clipboard feedback as button for supported copy actions
 
 ```text
 Properties:
+  name: string (optional host control key)
   aria-label: string (optional in API; supply for generation)
   value: string (optional; default empty string)
   placeholder: string (optional; default empty string)
@@ -1066,6 +1070,7 @@ Avoid assuming that a local field draft is persisted beyond the document.
 
 ```text
 Properties:
+  name: string (optional host control key)
   aria-label: string (optional in API; supply for generation)
   min: number (optional; default 0)
   max: number (optional; default 100)
@@ -1098,6 +1103,7 @@ value, color, or onClick fields. A mark named 50 does not itself place a tick at
 
 ```text
 Properties:
+  name: string (optional host control key)
   checked: boolean (optional; default false)
   disabled: boolean (optional; default false)
   lineThrough: boolean (optional; default true)
@@ -1108,7 +1114,7 @@ Children: inline
 
 Children provide the visible clickable label. Bind checked/onChange to state for
 reactive output. The callback receives boolean, not the underlying tri-state API
-or a DOM event. There is no indeterminate, value, defaultChecked, name, aria-label,
+or a DOM event. There is no indeterminate, value, defaultChecked, aria-label,
 or form-submission prop. Use a separate string field only when the task needs it.
 
 LineThrough controls the checked-label styling. Set it false for settings and
@@ -1121,6 +1127,7 @@ using local draft behavior as a state-management mechanism.
 
 ```text
 Properties:
+  name: string (optional host control key)
   aria-label: string (optional in API; supply for generation)
   value: string (optional; default empty string)
   direction: "row" (optional; omitted gives vertical arrangement)
@@ -1171,6 +1178,7 @@ its required group context.
 
 ```text
 Properties:
+  name: string (optional host control key)
   aria-label: string (optional in API; supply for generation)
   value: string (optional; default empty string)
   options: {value:string,label:string}[] (required for generation)
@@ -1684,6 +1692,10 @@ Ordinary const getters are sufficient for derived count, totals, filtered arrays
 validity, and selected-record lookup. They are not a caching API. Do not generate
 useMemo or useCallback to optimize a DIL document. Keep expensive transformations
 small and reuse a readable binding when it improves correctness.
+
+Named controls can report primitive values to the host on user edits. Keys
+use 1 to 64 ASCII letters, digits, underscores or hyphens. Named radio and
+segmented controls also retain their local selection.
 
 Widget-local state has a different contract. Input/slider/checkbox keep immediate
 drafts while worker callbacks complete. CodeBlock retains editable source drafts.

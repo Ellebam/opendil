@@ -1,3 +1,4 @@
+export type { DilBindings, DilControlChange } from "./dil/isolation/bindings";
 export {
   clearDocumentCache,
   DilRenderer,

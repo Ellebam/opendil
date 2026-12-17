@@ -35,7 +35,8 @@ import {
   reportStartupFailure,
   startupFailureMessage,
 } from "./frame-startup";
-export interface IsolatedRendererProps {
+import { readAttachments, readChange, type DilBindings } from "./bindings";
+export interface IsolatedRendererProps extends DilBindings {
   ref?: Ref<DilRendererHandle> | undefined;
   text: string;
   isStreaming?: boolean;
@@ -65,6 +66,8 @@ export function IsolatedRenderer({
   runtimeBaseUrl = "/opendil/",
   appearance = "light",
   tokens,
+  onControlChange,
+  attachments,
   onInput,
   onCommit,
   onError,
@@ -82,10 +85,10 @@ export function IsolatedRenderer({
   useEffect(() => {
     if (isStreaming) setStreamed(true);
   }, [isStreaming]);
-  const callbacks = useRef({ onInput, onCommit, onError });
+  const callbacks = useRef({ onInput, onCommit, onError, onControlChange });
   useEffect(() => {
-    callbacks.current = { onInput, onCommit, onError };
-  }, [onInput, onCommit, onError]);
+    callbacks.current = { onInput, onCommit, onError, onControlChange };
+  }, [onInput, onCommit, onError, onControlChange]);
   // The frame bounds its reports too; this budget holds even if it does not.
   const reports = useRef<ProblemReports>(null);
   const report = useCallback((problem: DilRenderError) => {
@@ -116,6 +119,14 @@ export function IsolatedRenderer({
     progressiveReveal,
     updateInterval,
   });
+  const images = useRef<Record<string, string>>({});
+  useEffect(() => {
+    images.current = readAttachments(attachments);
+    port.current?.postMessage({
+      type: "attachments",
+      attachments: images.current,
+    });
+  }, [attachments]);
   const latestTheme = useRef(theme);
   const sentText = useRef("");
   // Sized to the reported content height; nothing is reserved before it arrives.
@@ -206,6 +217,10 @@ export function IsolatedRenderer({
         { type: "dil-init" },
         { targetOrigin: "*", transfer: [next.port2] },
       );
+      next.port1.postMessage({
+        type: "attachments",
+        attachments: images.current,
+      });
       next.port1.postMessage(themeMessage(latestTheme.current));
       next.port1.postMessage({
         type: "source",
@@ -288,6 +303,10 @@ export function IsolatedRenderer({
       }
       if ("detail" in data && data.detail && typeof data.detail === "object") {
         const detail = data.detail;
+        if (data.type === "control" && reply === port.current) {
+          const change = readChange(detail);
+          if (change) callbacks.current.onControlChange?.(change);
+        }
         if (
           data.type === "commit" &&
           "scanned" in detail &&

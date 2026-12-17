@@ -1,0 +1,12 @@
+[
+  "## Title\n\n**Hello**",
+  "<box>Choose <AsyncImage query=\"Map\" attachment=\"1\"/><slider name=\"answer\" min={1} max={10} value={3}/></box>",
+  "<row gap={2}><title>Caption</title></row>",
+  "<CodeBlock>if (a < b) {}</CodeBlock>",
+  "<svg><circle r={3}/></svg>",
+  "<table><table-row><table-cell>7</table-cell></table-row></table>",
+  "<segmented-control name=\"pick\" options={[{\"value\":\"1\",\"label\":\"A\"}]}/>",
+  "<Chart content={{\"chartType\":\"line\",\"data\":[{\"day\":\"Mon\",\"sales\":3}],\"xKey\":\"day\",\"series\":[{\"dataKey\":\"sales\"}]}}/>",
+  "<radio-group name=\"pick\"><radio value=\"1\">Red</radio></radio-group>",
+  "<checkbox name=\"flag\">Yes</checkbox><input name=\"note\"/>"
+]

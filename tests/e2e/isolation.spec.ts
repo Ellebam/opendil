@@ -552,3 +552,48 @@ test("a mounted frame reconnects to a renderer that asks again", async ({
   ).toBeVisible();
   await expect(ui.getByRole("alert")).toHaveCount(0);
 });
+
+test("private images and named choices use the frame's own channel", async ({
+  page,
+}) => {
+  const source =
+    '<AsyncImage query="Map" attachment="1"/><radio-group name="pick"><radio value="1">Blue</radio><radio value="2">Green</radio></radio-group>';
+  await runInFrame(page, source);
+  const ui = page.frameLocator("iframe").first();
+  await expect(ui.getByText("Green", { exact: true })).toBeVisible();
+  await page.evaluate((source) => {
+    const target = document.querySelector("iframe")?.contentWindow;
+    if (!target) throw new Error("Missing frame");
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (event: MessageEvent) => {
+      if (event.data?.type === "control")
+        document.body.dataset.change = JSON.stringify(event.data.detail);
+    };
+    target.postMessage(
+      { type: "dil-init" },
+      { targetOrigin: "*", transfer: [channel.port2] },
+    );
+    channel.port1.postMessage({
+      type: "attachments",
+      attachments: {
+        "1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      },
+    });
+    channel.port1.postMessage({ type: "source", suffix: source });
+  }, source);
+  const image = ui.getByAltText("Map");
+  await expect(image).toBeVisible();
+  expect(
+    await image.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return img.naturalWidth;
+    }),
+  ).toBe(1);
+  const green = ui.getByRole("radio", { name: "Green" });
+  await green.click();
+  await expect(green).toBeChecked();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-change",
+    JSON.stringify({ name: "pick", value: "2" }),
+  );
+});

@@ -412,6 +412,7 @@ export function Primitive({
     case "AsyncImage":
       return (
         <AsyncImage
+          attachment={attributes.attachment}
           query={text(attributes.query)}
           presentationRef={presentationRef}
         />

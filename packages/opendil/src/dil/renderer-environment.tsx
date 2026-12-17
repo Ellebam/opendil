@@ -1,3 +1,4 @@
+import type { DilBindings } from "./isolation/bindings";
 import { createContext, useContext } from "react";
 import type { DilRenderError } from "./render-error";
 
@@ -22,7 +23,7 @@ export interface RendererMetrics {
   /** The document was finalized while some of its structure was still open. */
   incomplete: boolean;
 }
-export interface RendererEnvironment {
+export interface RendererEnvironment extends DilBindings {
   viewport?: RendererViewport;
   copy?: (text: string) => Promise<boolean>;
   onInput?: (detail: { length: number }) => void;

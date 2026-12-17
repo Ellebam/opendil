@@ -37,13 +37,15 @@ Types without inline definitions are listed under [Types](#types).
 
 All callbacks and the ref work in every mode.
 
-| Prop             | Type                                   | Description                                                                       |
-| ---------------- | -------------------------------------- | --------------------------------------------------------------------------------- |
-| `onFollowChange` | `(following: boolean) => void`         | Reports whether `autoScroll` is following the answer                              |
-| `onInput`        | `(detail: { length: number }) => void` | Called when the renderer forwards new text or the finish signal                   |
-| `onCommit`       | `(detail: RendererMetrics) => void`    | Called after the renderer applies parsed text, at most once per animation frame   |
-| `onError`        | `(error: DilRenderError) => void`      | Receives each distinct rendering problem once                                     |
-| `ref`            | `Ref<DilRendererHandle>`               | Handle with `resumeAutoScroll()` and `serialize()`. See [Ref handle](#ref-handle) |
+| Prop              | Type                                   | Description                                                                       |
+| ----------------- | -------------------------------------- | --------------------------------------------------------------------------------- |
+| `onFollowChange`  | `(following: boolean) => void`         | Reports whether `autoScroll` is following the answer                              |
+| `onControlChange` | `(change: DilControlChange) => void`   | Receives edits from named controls                                                |
+| `attachments`     | `Readonly<Record<string, string>>`     | Supplies [private images](/docs/components/media/#show-real-images)               |
+| `onInput`         | `(detail: { length: number }) => void` | Called when the renderer forwards new text or the finish signal                   |
+| `onCommit`        | `(detail: RendererMetrics) => void`    | Called after the renderer applies parsed text, at most once per animation frame   |
+| `onError`         | `(error: DilRenderError) => void`      | Receives each distinct rendering problem once                                     |
+| `ref`             | `Ref<DilRendererHandle>`               | Handle with `resumeAutoScroll()` and `serialize()`. See [Ref handle](#ref-handle) |
 
 ### Iframe mode
 
@@ -82,6 +84,7 @@ These props customize the answer, so they need `mode="host"` or `mode="shadow"`.
 - **`autoScroll`**: following starts when streaming starts and pauses when the reader scrolls, swipes, or presses a scrolling key in the same scroller. `"smooth"` falls back to instant scrolling under reduced motion. `padding` scrolls up to that many extra pixels past the answer's end, when the page or list has room below it.
 - **`scrollContainer`**: `"auto"` uses the nearest ancestor that scrolls vertically, crossing Shadow DOM boundaries, and the window when none does. It checks again when the layout changes. `"window"` always uses the page. An element, or a ref to one, names the scroller; `null` and an empty ref behave like `"auto"`.
 - **`tokens`**: the values override both appearances, so pass different values for light and dark when you need them. The iframe mode ignores values that could load resources, with one `console.warn` per token name. The exact rules are on [Limits](/docs/limits/#iframe-startup-and-theme).
+- **`onControlChange`** receives `{ name, value }` after an edit. For example, `<slider name="rating" aria-label="Rating" value={3}/>` sends a number. A checkbox sends a boolean. Inputs, radio groups and segmented controls send strings. Only named controls report changes. No initial value is sent. Give each control its own name with 1 to 64 ASCII letters, digits, hyphens or underscores. Strings longer than 65,536 UTF-16 code units are dropped. Treat changes as untrusted drafts. Match names, types and bounds to the current document and confirm in your app before submitting.
 - **`onInput`**: `length` is the length of `text` at that moment. The renderer calls it when it forwards new text, and once more when it forwards the finish signal.
 - **`runtimeBaseUrl`**: include your app's base path. A trailing slash is optional.
 

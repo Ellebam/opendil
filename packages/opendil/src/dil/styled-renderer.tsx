@@ -1,4 +1,5 @@
 "use client";
+import { readAttachments, type DilBindings } from "./isolation/bindings";
 import { useMemo, type Ref } from "react";
 import type { DilRendererHandle } from "./renderer-handle";
 import {
@@ -23,7 +24,8 @@ import type { UpdateInterval } from "./runtime/presentation-scheduler";
 import type { Appearance, ThemeTokens } from "./isolation/frame-theme";
 
 type Optional<T> = { [Key in keyof T]?: T[Key] | undefined };
-export interface StyledRendererProps extends Optional<DilCustomization> {
+export interface StyledRendererProps
+  extends Optional<DilCustomization>, DilBindings {
   mode: "host" | "shadow";
   rendererRef?: Ref<DilRendererHandle> | undefined;
   text: string;
@@ -55,7 +57,14 @@ export interface StyledRendererProps extends Optional<DilCustomization> {
 export { warmExpressionRuntime } from "./runtime/expressions";
 export { clearDocumentCache } from "./document-cache";
 export function StyledRenderer(props: StyledRendererProps) {
-  const { onInput, onCommit, onSettled, onError } = props;
+  const {
+    onInput,
+    onCommit,
+    onSettled,
+    onError,
+    attachments,
+    onControlChange,
+  } = props;
   // Inline literals from the host keep their earlier identity while their
   // content is unchanged, so contexts change only with real customization.
   const components = useStableRecord(props.components);
@@ -73,12 +82,14 @@ export function StyledRenderer(props: StyledRendererProps) {
   );
   const environment = useMemo(
     () => ({
+      attachments: readAttachments(attachments),
+      onControlChange,
       ...(onInput ? { onInput } : {}),
       ...(onCommit ? { onCommit } : {}),
       ...(onSettled ? { onSettled } : {}),
       ...(onError ? { onError } : {}),
     }),
-    [onInput, onCommit, onSettled, onError],
+    [onInput, onCommit, onSettled, onError, attachments, onControlChange],
   );
   const customization = useMemo(
     () => ({

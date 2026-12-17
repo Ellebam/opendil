@@ -139,7 +139,7 @@ function splitProps(source) {
   return result;
 }
 
-function componentContracts(
+export function componentContracts(
   markdown,
   layout = new Set(),
   svgProps = new Set(),
@@ -180,7 +180,7 @@ function componentContracts(
         props.add(match[1]);
       }
     }
-    contracts.set(name, { props, children });
+    contracts.set(name, { props, children, fields });
   }
   return contracts;
 }

@@ -97,6 +97,7 @@ export function CheckboxControl({
   const [value, setValue] = useControlValue(
     attributes.checked === true,
     attributes.onChange,
+    attributes.name,
   );
   const { Checkbox } = useUiPrimitives();
   const id = useId();
@@ -123,7 +124,7 @@ export function CheckboxControl({
       />
       <span
         className={
-          attributes.checked && attributes.lineThrough !== false
+          value && attributes.lineThrough !== false
             ? "text-muted-foreground line-through"
             : ""
         }
@@ -143,6 +144,7 @@ export function SliderControl({
   const [value, setValue] = useControlValue(
     number(attributes.value),
     attributes.onChange,
+    attributes.name,
   );
   const change = useCallback(
     (values: number[]) => {
@@ -189,6 +191,7 @@ export function InputControl({
   const [value, setValue] = useControlValue(
     text(attributes.value),
     attributes.onChange,
+    attributes.name,
   );
   const { Input } = useUiPrimitives();
   const composing = useRef(false);
@@ -229,11 +232,16 @@ export function SegmentedControl({
   className,
   presentationRef,
 }: ControlProps) {
+  const [selected, setSelected] = useControlValue(
+    text(attributes.value),
+    attributes.onChange,
+    attributes.name,
+  );
   const change = useCallback(
     (value: string) => {
-      if (value) invoke(attributes, "onChange", value);
+      if (value) setSelected(value);
     },
-    [attributes],
+    [setSelected],
   );
   const { ToggleGroup } = useUiPrimitives();
   const options: unknown[] = Array.isArray(attributes.options)
@@ -244,7 +252,7 @@ export function SegmentedControl({
       ref={presentationRef}
       type="single"
       aria-label={label}
-      value={text(attributes.value)}
+      value={attributes.name ? selected : text(attributes.value)}
       onValueChange={change}
       disabled={!ready}
       segmented
@@ -274,18 +282,23 @@ export function RadioGroupControl({
   className,
   presentationRef,
 }: ControlProps) {
+  const [selected, setSelected] = useControlValue(
+    text(attributes.value),
+    attributes.onChange,
+    attributes.name,
+  );
   const change = useCallback(
     (value: string) => {
-      invoke(attributes, "onChange", value);
+      setSelected(value);
     },
-    [attributes],
+    [setSelected],
   );
   const { RadioGroup } = useUiPrimitives();
   return (
     <RadioGroup.Root
       ref={presentationRef}
       aria-label={label}
-      value={text(attributes.value)}
+      value={attributes.name ? selected : text(attributes.value)}
       onValueChange={change}
       disabled={!ready}
       className={cn(
